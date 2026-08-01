@@ -131,8 +131,16 @@ section+section{margin-top:34px}
 .chip[aria-pressed="true"] .when{color:#a9bacd}
 .chip.blocked{opacity:.38;text-decoration:line-through}
 .chip:focus-visible,button:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
-details.extra summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mute);padding:6px 0}
-details.extra[open] summary{margin-bottom:10px}
+.panel{
+  background:#e6e1d4;border:1px solid var(--line);border-radius:6px;padding:16px 18px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap
+}
+.panel .ptext{flex:1;min-width:230px}
+.panel h3{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;font-weight:600;margin:0 0 5px;letter-spacing:-.015em}
+.panel p{margin:0;font-size:13px;color:var(--mute);line-height:1.55;max-width:52ch}
+.panel button{white-space:nowrap}
+.sechead.sub{border-bottom-width:1px;margin-top:24px}
+.sechead.sub h2{font-size:13px}
 
 /* ================= grid ================= */
 .gridwrap{position:sticky;top:76px}
@@ -180,7 +188,7 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
   .slot .b{font-size:9px}
   .cname{font-size:15.5px}
 }
-@media print{.dash,.mast p,.chips,details.extra{display:none}.cols{grid-template-columns:1fr}}
+@media print{.dash,.mast p,.chips,.panel{display:none}.cols{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -231,10 +239,19 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
     </section>
 
     <section>
-      <details class="extra">
-        <summary>Kelas lain yang dibuka di jam semester V (di luar paket) ▾</summary>
-        <div id="list-x"></div>
-      </details>
+      <div class="panel">
+        <div class="ptext">
+          <h3>Sudah pernah ambil matkul semester sebelumnya?</h3>
+          <p>Buka daftar kelas semester III dan mata kuliah penawaran di sini — untuk mengulang, mengambil yang belum lulus, atau menambah SKS di luar paket. Kalau semua sudah kamu lulusi, abaikan bagian ini.</p>
+        </div>
+        <button class="act solid" id="toggle-x" aria-expanded="false" aria-controls="extra">Buka daftar</button>
+      </div>
+      <div id="extra" hidden>
+        <div class="sechead sub"><h2>Kelas semester III</h2><span class="rule">mengulang / belum diambil</span></div>
+        <div id="list-x3"></div>
+        <div class="sechead sub"><h2>Mata kuliah penawaran</h2><span class="rule">semester VI / VII</span></div>
+        <div id="list-xp"></div>
+      </div>
     </section>
   </div>
 
@@ -311,16 +328,59 @@ const COURSES=[
    {kls:"G",day:"Rabu",time:"07.00",room:"211"},
    {kls:"H",day:"Jumat",time:"15.30",room:"317"}]},
 
- {id:"MNU206",name:"Analisis Data dan Peramalan Bisnis",sks:3,kind:"x",pre:"",classes:[
+ {id:"MNU206",name:"Analisis Data dan Peramalan Bisnis",sks:3,kind:"x",orig:"Penawaran",pre:"",classes:[
    {kls:"H",day:"Senin",time:"07.00",room:"EF-3.10"},
    {kls:"G",day:"Selasa",time:"09.50",room:"EF-3.3"},
    {kls:"I",day:"Rabu",time:"07.00",room:"EF-2.1"}]},
- {id:"HKT416",name:"Aspek Hukum dalam Bisnis",sks:3,kind:"x",pre:"",classes:[
+ {id:"HKT416",name:"Aspek Hukum dalam Bisnis",sks:3,kind:"x",orig:"Penawaran",pre:"",classes:[
    {kls:"G",day:"Selasa",time:"12.40",room:"319"}]},
- {id:"EKS210",name:"Ekonomi, Bisnis & Keuangan dalam Perspektif Islam",sks:3,kind:"x",pre:"",classes:[
+ {id:"EKS210",name:"Ekonomi, Bisnis & Keuangan dalam Perspektif Islam",sks:3,kind:"x",orig:"Penawaran",pre:"",classes:[
    {kls:"G",day:"Kamis",time:"12.40",room:"EF-3.11"}]},
- {id:"ETE301",name:"Etika Bisnis & Tanggung Jawab Sosial Perusahaan",sks:2,kind:"x",pre:"",classes:[
-   {kls:"G",day:"Kamis",time:"07.00",room:"320"}]}
+ {id:"ETE301",name:"Etika Bisnis & Tanggung Jawab Sosial Perusahaan",sks:2,kind:"x",orig:"Penawaran",pre:"",classes:[
+   {kls:"G",day:"Kamis",time:"07.00",room:"320"}]},
+
+ {id:"MNO202",name:"Manajemen Operasi & Rantai Pasok",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"G",day:"Senin",time:"07.00",room:"317"},
+   {kls:"I",day:"Senin",time:"12.40",room:"321"},
+   {kls:"H",day:"Selasa",time:"09.50",room:"EF-3.12"},
+   {kls:"J",day:"Rabu",time:"07.00",room:"EF-2.11"},
+   {kls:"K",day:"Jumat",time:"07.00",room:"EF-2.1"}]},
+ {id:"MNP201",name:"Manajemen Pemasaran",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"G",day:"Senin",time:"09.50",room:"316"},
+   {kls:"H",day:"Selasa",time:"12.40",room:"317"},
+   {kls:"K",day:"Rabu",time:"07.00",room:"316"},
+   {kls:"J",day:"Jumat",time:"07.00",room:"327"},
+   {kls:"I",day:"Jumat",time:"15.30",room:"319"}]},
+ {id:"MNM201",name:"Manajemen Sumber Daya Manusia",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"J",day:"Senin",time:"12.40",room:"322"},
+   {kls:"I",day:"Selasa",time:"09.50",room:"319"},
+   {kls:"G",day:"Rabu",time:"09.50",room:"209"},
+   {kls:"H",day:"Kamis",time:"12.40",room:"319"},
+   {kls:"K",day:"Jumat",time:"15.30",room:"209"}]},
+ {id:"MAS229",name:"Statistik Bisnis II",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"H",day:"Senin",time:"15.30",room:"316"},
+   {kls:"G",day:"Selasa",time:"12.40",room:"318"},
+   {kls:"I",day:"Rabu",time:"09.50",room:"316"},
+   {kls:"K",day:"Rabu",time:"15.30",room:"321"},
+   {kls:"J",day:"Kamis",time:"09.50",room:"EF-3.12"}]},
+ {id:"MNU207",name:"Kewirausahaan",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"K",day:"Senin",time:"07.00",room:"EF-3.11"},
+   {kls:"J",day:"Senin",time:"15.30",room:"317"},
+   {kls:"H",day:"Selasa",time:"15.30",room:"322"},
+   {kls:"G",day:"Kamis",time:"09.50",room:"318"},
+   {kls:"I",day:"Kamis",time:"12.40",room:"321"}]},
+ {id:"SOK334",name:"Komunikasi Bisnis",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"J",day:"Senin",time:"09.50",room:"319"},
+   {kls:"I",day:"Selasa",time:"07.00",room:"316"},
+   {kls:"G",day:"Rabu",time:"12.40",room:"317"},
+   {kls:"H",day:"Kamis",time:"09.50",room:"319"},
+   {kls:"K",day:"Kamis",time:"15.30",room:"317"}]},
+ {id:"AKM201",name:"Akuntansi Biaya",sks:3,kind:"x",orig:"Sem III",pre:"",classes:[
+   {kls:"I",day:"Rabu",time:"07.00",room:"328"},
+   {kls:"J",day:"Kamis",time:"07.00",room:"319"},
+   {kls:"K",day:"Kamis",time:"15.30",room:"316"},
+   {kls:"G",day:"Jumat",time:"07.00",room:"328"},
+   {kls:"H",day:"Jumat",time:"15.30",room:"318"}]}
 ];
 
 const TAGLABEL={w:"Wajib",p:"Pilihan",x:"Luar paket"};
@@ -355,16 +415,18 @@ function cardHTML(c,busy){
     <div class="chead">
       <div><span class="tag ${c.kind}">${TAGLABEL[c.kind]}</span><span class="cname">${c.name}</span>
         ${c.pre?`<div class="pre">Prasyarat: ${c.pre}</div>`:""}</div>
-      <span class="cmeta">${c.id} · ${c.sks} SKS</span>
+      <span class="cmeta">${c.id} · ${c.sks} SKS${c.orig?" · "+c.orig:""}</span>
     </div>
     <div class="chips">${chips}</div></div>`;
 }
 
 function renderList(){
   const busy=busyMap();
-  ["w","p","x"].forEach(k=>{
+  ["w","p"].forEach(k=>{
     $("#list-"+k).innerHTML=COURSES.filter(c=>c.kind===k).map(c=>cardHTML(c,busy)).join("");
   });
+  $("#list-x3").innerHTML=COURSES.filter(c=>c.orig==="Sem III").map(c=>cardHTML(c,busy)).join("");
+  $("#list-xp").innerHTML=COURSES.filter(c=>c.orig==="Penawaran").map(c=>cardHTML(c,busy)).join("");
 }
 
 function renderGrid(){
@@ -427,6 +489,12 @@ document.addEventListener("click",e=>{
     picked[id]=k;
   }
   draw();
+});
+$("#toggle-x").addEventListener("click",()=>{
+  const box=$("#extra"),b=$("#toggle-x"),open=box.hidden;
+  box.hidden=!open;
+  b.setAttribute("aria-expanded",open);
+  b.textContent=open?"Tutup daftar":"Buka daftar";
 });
 $("#seg").addEventListener("click",e=>{
   const b=e.target.closest("button[data-t]"); if(!b)return;
