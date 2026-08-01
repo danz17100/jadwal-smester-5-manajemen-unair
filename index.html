@@ -149,7 +149,8 @@ thead th{
   font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
   color:var(--mute);font-weight:500;padding:4px 0 6px
 }
-td.time{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--mute);width:52px;text-align:right;padding-right:6px;vertical-align:top;padding-top:8px}
+td.time{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--mute);width:60px;text-align:right;padding-right:6px;vertical-align:top;padding-top:8px;line-height:1.45}
+.ses{display:block;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
 td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-align:top}
 .slot{
   background:var(--ink);color:#fff;border-radius:3px;padding:6px 7px;height:100%;
@@ -158,6 +159,7 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
 .slot.p{background:var(--plum)}
 .slot.x{background:#5d6b7d}
 .slot .t{font-family:"Bricolage Grotesque",sans-serif;font-size:11.5px;font-weight:600;line-height:1.15}
+.slot .ss{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:400;opacity:.75;white-space:nowrap}
 .slot .b{font-family:"IBM Plex Mono",monospace;font-size:9.5px;opacity:.72;margin-top:4px}
 .slot.clash{background:var(--red)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--mute);margin-top:12px}
@@ -184,7 +186,7 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
   .mast p{font-size:14px}
   .kicker{font-size:9.5px;letter-spacing:.1em;margin-bottom:10px}
   .checks{gap:10px;font-size:11px}
-  td.time{width:44px;font-size:9px}
+  td.time{width:52px;font-size:9px}
   .slot .b{font-size:9px}
   .cname{font-size:15.5px}
 }
@@ -198,7 +200,7 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
   <div class="inner">
     <p class="kicker">FEB Universitas Airlangga · Gasal 2026/2027 · Mulai 10 Agustus 2026</p>
     <h1>KRS Semester V<span>S1 Manajemen</span></h1>
-    <p>Paket semester V: 14 SKS wajib + 6 SKS pilihan. Atur jatah SKS-mu (18/20/21/24), lalu pilih satu kelas per mata kuliah — kelas yang jamnya bertabrakan langsung dicoret.</p>
+    <p>Paket semester V: 17 SKS wajib (5 matkul + agama) + 3 SKS pilihan. Atur jatah SKS-mu (18/20/21/24), lalu pilih satu kelas per mata kuliah — kelas yang jamnya bertabrakan langsung dicoret.</p>
   </div>
 </div>
 
@@ -220,6 +222,7 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
     <div class="checks" id="checks"></div>
     <span class="sp"></span>
     <button class="act" id="reset">Kosongkan</button>
+    <button class="act" id="download">Unduh PDF</button>
     <button class="act solid" id="print">Cetak</button>
   </div>
 </div>
@@ -229,12 +232,12 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
 
   <div>
     <section>
-      <div class="sechead"><h2>Mata kuliah wajib</h2><span class="rule">5 matkul · 14 SKS</span></div>
+      <div class="sechead"><h2>Mata kuliah wajib</h2><span class="rule">5 matkul + agama · 17 SKS</span></div>
       <div id="list-w"></div>
     </section>
 
     <section>
-      <div class="sechead"><h2>Mata kuliah pilihan</h2><span class="rule">ambil 2 dari 3 · 6 SKS</span></div>
+      <div class="sechead"><h2>Mata kuliah pilihan</h2><span class="rule">ambil 1 dari 2 · 3 SKS</span></div>
       <div id="list-p"></div>
     </section>
 
@@ -270,14 +273,15 @@ td.cell{height:78px;background:#e7e2d6;border-radius:4px;padding:3px;vertical-al
 </div>
 
 <p class="foot">
-  Jam kuliah: 07.00–09.30 · 09.50–12.20 · 12.40–15.10 · 15.30–18.00. Ruang EF-x.x = Gedung EF lantai x.<br>
+  Sesi 1 = 07.00–09.30 · Sesi 3 = 09.50–12.20 · Sesi 7 = 12.40–15.10 · Sesi 10 = 15.30–18.00. Ruang EF-x.x = Gedung EF lantai x.<br>
   Kode kurikulum: Perencanaan Bisnis MNU311 dan Pengukuran Kinerja MNG304 — di lembar jadwal tertulis MNU210 dan MNU211. Pakai kode yang muncul di Cybercampus saat KRS.
 </p>
 </div>
 
 <script>
 const DAYS=["Senin","Selasa","Rabu","Kamis","Jumat"];
-const SLOTS=[["07.00","07.00<br>09.30"],["09.50","09.50<br>12.20"],["12.40","12.40<br>15.10"],["15.30","15.30<br>18.00"]];
+const SLOTS=[["07.00",1,"07.00<br>09.30"],["09.50",3,"09.50<br>12.20"],["12.40",7,"12.40<br>15.10"],["15.30",10,"15.30<br>18.00"]];
+const SESI={"07.00":1,"09.50":3,"12.40":7,"15.30":10};
 
 /* kind: w = wajib, p = pilihan (ambil 2 dari 3), x = luar paket
    group: hanya satu boleh dipilih dalam grup yang sama */
@@ -305,6 +309,10 @@ const COURSES=[
    {kls:"I",day:"Rabu",time:"12.40",room:"EF-2.9"},
    {kls:"J",day:"Kamis",time:"07.00",room:"EF-3.11"},
    {kls:"K",day:"Jumat",time:"15.30",room:"316"}]},
+ {id:"MNG304",name:"Pengukuran Kinerja",sks:3,kind:"w",pre:"MNP201, MNO202, MNK201, MNM201",classes:[
+   {kls:"I",day:"Senin",time:"12.40",room:"328"},
+   {kls:"G",day:"Selasa",time:"12.40",room:"210"},
+   {kls:"H",day:"Kamis",time:"09.50",room:"EF-3.11"}]},
  {id:"AGI401",name:"Agama Islam II",sks:2,kind:"w",group:"agama",pre:"AGI101",classes:[
    {kls:"H",day:"Senin",time:"12.40",room:"EF-3.11"},
    {kls:"G",day:"Kamis",time:"12.40",room:"320"}]},
@@ -320,10 +328,6 @@ const COURSES=[
  {id:"MNU322",name:"Manajemen Pengambilan Keputusan",sks:3,kind:"p",pre:"MNO202, MNK202",classes:[
    {kls:"G",day:"Senin",time:"07.00",room:"319"},
    {kls:"H",day:"Rabu",time:"09.50",room:"EF-3.11"}]},
- {id:"MNG304",name:"Pengukuran Kinerja",sks:3,kind:"p",pre:"MNP201, MNO202, MNK201, MNM201",classes:[
-   {kls:"I",day:"Senin",time:"12.40",room:"328"},
-   {kls:"G",day:"Selasa",time:"12.40",room:"210"},
-   {kls:"H",day:"Kamis",time:"09.50",room:"EF-3.11"}]},
  {id:"MNP306",name:"Manajemen Pemasaran Bisnis",sks:3,kind:"p",pre:"MNP201",classes:[
    {kls:"G",day:"Rabu",time:"07.00",room:"211"},
    {kls:"H",day:"Jumat",time:"15.30",room:"317"}]},
@@ -409,7 +413,7 @@ function cardHTML(c,busy){
     const on=sel===k.kls;
     return `<button class="chip${taken&&!on?" blocked":""}" aria-pressed="${on}" data-c="${c.id}" data-k="${k.kls}"
       title="${taken&&!on?"Bentrok: "+arr[0].name:"Ruang "+k.room}">
-      <span class="kls">Kelas ${k.kls}</span><span class="when">${k.day} ${k.time} · R.${k.room}</span></button>`;
+      <span class="kls">Kelas ${k.kls}</span><span class="when">${k.day} [Sesi ${SESI[k.time]} : ${k.time}] · R.${k.room}</span></button>`;
   }).join("");
   return `<div class="course ${c.kind}${sel?" on":""}">
     <div class="chead">
@@ -432,14 +436,14 @@ function renderList(){
 function renderGrid(){
   const sel=chosen();
   let html="<thead><tr><th></th>"+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr></thead><tbody>",clash=0;
-  SLOTS.forEach(([key,lab])=>{
-    html+=`<tr><td class="time">${lab}</td>`;
+  SLOTS.forEach(([key,ses,lab])=>{
+    html+=`<tr><td class="time"><span class="ses">Sesi ${ses}</span>${lab}</td>`;
     DAYS.forEach(d=>{
       const here=sel.filter(x=>x.day===d&&x.time===key);
       if(here.length>1)clash++;
       html+=`<td class="cell">`+here.map(x=>
-        `<div class="slot ${x.kind}${here.length>1?" clash":""}"><span class="t">${x.name}</span>
-         <span class="b">${x.id} · ${x.kls} · R.${x.room}</span></div>`).join("")+`</td>`;
+        `<div class="slot ${x.kind}${here.length>1?" clash":""}"><span class="t">${x.name} <span class="ss">[Sesi ${SESI[x.time]} : ${x.time}]</span></span>
+         <span class="b">${x.id} · Kelas ${x.kls} · R.${x.room}</span></div>`).join("")+`</td>`;
     });
     html+="</tr>";
   });
@@ -456,12 +460,12 @@ function renderGrid(){
   f.style.width=Math.min(100,sks/TARGET*100)+"%";
   f.className="fill"+(sks===TARGET?" done":sks>TARGET?" over":"");
 
-  const pTarget=TARGET===20?2:null;
+  const pTarget=TARGET===20?1:null;
   $("#checks").innerHTML=
-    `<span class="${nW===4?"ok":""}">Wajib ${nW}/4</span>`+
+    `<span class="${nW===5?"ok":""}">Wajib ${nW}/5</span>`+
     `<span class="${nA===1?"ok":nA>1?"bad":""}">Agama ${nA}/1</span>`+
     (pTarget
-      ?`<span class="${nP===2?"ok":nP>2?"bad":""}">Pilihan ${nP}/2</span>`
+      ?`<span class="${nP===1?"ok":nP>1?"bad":""}">Pilihan ${nP}/1</span>`
       :`<span class="${nP?"ok":""}">Pilihan ${nP}</span>`)+
     `<span class="${clash?"bad":sel.length?"ok":""}">Bentrok ${clash}</span>`;
 
@@ -473,7 +477,7 @@ function renderGrid(){
   else if(clash) a.innerHTML=`<span class="warn">${clash} slot bentrok.</span> Ganti salah satu kelas di kotak merah.`;
   else if(nA>1) a.innerHTML=`<span class="warn">Agama lebih dari satu.</span> Ambil satu sesuai agamamu.`;
   else if(sks>TARGET) a.innerHTML=`<span class="warn">Kelebihan ${sks-TARGET} SKS</span> dari jatah ${TARGET} SKS. Lepas satu mata kuliah.`;
-  else if(TARGET===20&&nP>2) a.innerHTML=`<span class="warn">Pilihan berlebih.</span> Paket semester V hanya menyediakan 6 SKS mata kuliah pilihan.`;
+  else if(TARGET===20&&nP>1) a.innerHTML=`<span class="warn">Pilihan berlebih.</span> Dengan 5 matkul wajib + agama, paket 20 SKS hanya menyisakan satu mata kuliah pilihan.`;
   else if(sks===TARGET) a.innerHTML=`<span class="good">Pas ${TARGET} SKS, tanpa bentrok.</span> Hari kosong: ${free.join(", ")||"tidak ada"}.`;
   else a.innerHTML=`${sks} SKS terpilih, sisa ${TARGET-sks} SKS dari jatah. Hari kosong: ${free.join(", ")||"tidak ada"}.`;
 }
@@ -503,6 +507,99 @@ $("#seg").addEventListener("click",e=>{
   renderGrid();
 });
 $("#reset").addEventListener("click",()=>{Object.keys(picked).forEach(k=>delete picked[k]);draw()});
+/* ---------- unduh PDF ---------- */
+function loadJsPDF(){
+  if(window.jspdf) return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=res; s.onerror=rej; document.head.appendChild(s);
+  });
+}
+const INK=[16,28,46],GOLD=[224,163,46],MUTE=[99,117,140],LINE=[221,214,199],PAPER=[238,234,224];
+
+function buildPDF(sel){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210,H=297,M=18;
+  const sks=sel.reduce((a,b)=>a+b.sks,0);
+
+  const header=()=>{
+    doc.setFillColor(...INK);doc.rect(0,0,W,44,"F");
+    doc.setFillColor(...GOLD);doc.rect(0,44,W,1.8,"F");
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...GOLD);
+    doc.text("FEB UNIVERSITAS AIRLANGGA  ·  GASAL 2026/2027  ·  MULAI 10 AGUSTUS 2026",M,15);
+    doc.setFont("helvetica","bold");doc.setFontSize(25);doc.setTextColor(255,253,248);
+    doc.text("Jadwal Semester V",M,28);
+    doc.setFont("helvetica","normal");doc.setFontSize(12);doc.setTextColor(143,163,189);
+    doc.text("S1 Manajemen",M,37);
+    doc.setFontSize(7.5);doc.text("TOTAL",W-M,22,{align:"right"});
+    doc.setFont("helvetica","bold");doc.setFontSize(19);doc.setTextColor(255,253,248);
+    doc.text(sks+" SKS",W-M,31,{align:"right"});
+  };
+  const footer=()=>{
+    doc.setDrawColor(...LINE);doc.line(M,H-18,W-M,H-18);
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUTE);
+    doc.text("Sesi 1 = 07.00–09.30  ·  Sesi 3 = 09.50–12.20  ·  Sesi 7 = 12.40–15.10  ·  Sesi 10 = 15.30–18.00",M,H-13);
+    doc.text("Dibuat "+new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),W-M,H-13,{align:"right"});
+  };
+
+  header();footer();
+  let y=60;
+
+  DAYS.forEach(d=>{
+    const items=sel.filter(x=>x.day===d).sort((a,b)=>SESI[a.time]-SESI[b.time]);
+    if(!items.length) return;
+    if(y>H-45){doc.addPage();header();footer();y=60;}
+
+    doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...INK);
+    doc.text(d.toUpperCase(),M,y);
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUTE);
+    doc.text(items.length+" kelas",W-M,y,{align:"right"});
+    doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.line(M,y+2,W-M,y+2);
+    doc.setLineWidth(.2);
+    y+=10;
+
+    items.forEach((x,i)=>{
+      if(y>H-30){doc.addPage();header();footer();y=60;}
+      const c = x.kind==="w"?INK : x.kind==="p"?[123,75,150] : [93,107,125];
+      doc.setFillColor(...c);doc.roundedRect(M,y-4.4,2,10.5,1,1,"F");
+      doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...INK);
+      doc.text(x.name,M+6,y);
+      doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...MUTE);
+      doc.text(`[Sesi ${SESI[x.time]} : ${x.time}]`,W-M,y,{align:"right"});
+      doc.setFontSize(8);doc.setTextColor(...MUTE);
+      doc.text(`${x.id}  ·  Kelas ${x.kls}  ·  Ruang ${x.room}  ·  ${x.sks} SKS`,M+6,y+4.6);
+      y+=13;
+      if(i<items.length-1){doc.setDrawColor(...LINE);doc.line(M+6,y-6,W-M,y-6);}
+    });
+    y+=6;
+  });
+
+  doc.save("jadwal-semester-5.pdf");
+}
+
+$("#download").addEventListener("click",async()=>{
+  const sel=chosen();
+  if(!sel.length){alert("Belum ada kelas yang dipilih.");return}
+  const b=$("#download");const t=b.textContent;b.textContent="Menyiapkan…";b.disabled=true;
+  try{ await loadJsPDF(); buildPDF(sel); }
+  catch(e){
+    const lines=[];
+    DAYS.forEach(d=>{
+      const it=sel.filter(x=>x.day===d).sort((a,b)=>SESI[a.time]-SESI[b.time]);
+      if(!it.length)return;
+      lines.push(d+" :");
+      it.forEach(x=>lines.push(`${x.name} [Sesi ${SESI[x.time]} : ${x.time}]`));
+      lines.push("");
+    });
+    lines.push(`Total: ${sel.reduce((a,b)=>a+b.sks,0)} SKS`);
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));
+    a.download="jadwal-semester-5.txt";a.click();URL.revokeObjectURL(a.href);
+  }
+  finally{b.textContent=t;b.disabled=false;}
+});
 $("#print").addEventListener("click",()=>window.print());
 draw();
 </script>
